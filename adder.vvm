@@ -1,0 +1,103 @@
+// ~~~~~ BBF101E Term Project ~~~~~ //
+// Written by: Emir Tokgöz (150250105)
+// Used Interpreter: https://peterhigginson.co.uk/LMC/
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ //
+
+// [Step 1] - Get M and N from the User
+// Get M from the user
+        INP
+        STO     M_ptr
+// Get N from the user
+        INP 
+        STO     N_ptr
+// [Step 2] - Read the OPCODE
+// Dereference M_ptr 
+        // Address XX
+STEP2   LDA     M_ptr 
+        // 5nn is load accumulator op, we will get 5XX
+        ADD     Load_opcode 
+        // Store the op to a buffer to be executed
+        STO     DEREFOP 
+        // Make the op the next in RAM so it will be executed next (LDA [M_ptr])
+        DEREFOP         DAT 
+// [Step 3] - Terminate if OPCODE is 0
+// *(M_ptr) == 0
+        // If so jump to halt the program
+        BRZ      EXIT
+// [Step 4] - Do the addition
+// Check if *(M_ptr) == 1
+        SUB      One
+        BRZ      STEP4
+// Exit if OPCODE is invalid (neither 1 or 0)
+        BRA     EXIT
+
+// [Step 4] (Continue)
+// Do the addition 
+        // Get the Operand1 by dereferencing as previously
+STEP4   LDA      M_ptr 
+        // This time the address is (M_ptr+1)
+        ADD      One
+        ADD      Load_opcode 
+        STO      DEREFOP2 
+        DEREFOP2 DAT 
+        // Store in Operand1
+        STO      Operand1
+
+        // Get the Operand2 same as above
+        LDA      M_ptr 
+        // This time the address is (M_ptr+2)
+        ADD      Two
+        ADD      Load_opcode 
+        STO      DEREFOP3
+        DEREFOP3 DAT 
+        // Store in Operand2
+        STO      Operand2
+
+        // [Step 4.a] - Add Operands and save to address N
+        // Add Operand1 and Operand2 to Sum
+        LDA      Operand1
+        ADD      Operand2
+        STO      Sum
+
+        // Save the Sum to address N
+        // Address YY
+        LDA      N_ptr
+        // 3nn is store accumulator op, we will get 3YY
+        ADD      Store_opcode
+        STO      STOREOP
+        // Need to put Sum back into accumulator
+        LDA      Sum
+        // Executes STO [N_ptr]
+        STOREOP  DAT
+
+        // [Step 4.b] - Increment N by 1 
+        LDA     N_ptr
+        ADD     One
+        STO     N_ptr
+
+        // [Step 4.c] - Increment M by 3
+        LDA     M_ptr
+        ADD     Three
+        STO     M_ptr
+
+        // [Step 4.d] - Loop back to Step 2
+        BRA     STEP2
+
+// Halt the program
+EXIT    HLT
+
+// ~~~~ Variables ~~~~
+M_ptr DAT
+N_ptr DAT
+
+Operand1 DAT
+Operand2 DAT
+Sum      DAT
+
+// ~~~~ Read-Only ~~~~
+Load_opcode  DAT 500
+Store_opcode DAT 300
+
+One   DAT 1
+Two   DAT 2
+Three DAT 3
