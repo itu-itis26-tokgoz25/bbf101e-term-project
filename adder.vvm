@@ -1,103 +1,107 @@
 // ~~~~~ BBF101E Term Project ~~~~~ //
 // Written by: Emir Tokgöz (150250105)
-// Used Interpreter: https://peterhigginson.co.uk/LMC/
+// Little Man Computer (LCM) Branch:     https://github.com/itu-itis26-tokgoz25/bbf101e-term-project/tree/lcm
+// Visible Virtual Machine (VVM) Branch: https://github.com/itu-itis26-tokgoz25/bbf101e-term-project/tree/vvm
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ //
-
+//
 // [Step 1] - Get M and N from the User
 // Get M from the user
-        INP
-        STO     M_ptr
+        IN
+        STO     40 // M_ptr
 // Get N from the user
-        INP 
-        STO     N_ptr
+        IN
+        STO     41 // N_ptr
 // [Step 2] - Read the OPCODE
-// Dereference M_ptr 
+// Dereference M_ptr
+        // STEP2 Address(04)
         // Address XX
-STEP2   LDA     M_ptr 
+        LDA     40 // M_ptr 
         // 5nn is load accumulator op, we will get 5XX
-        ADD     Load_opcode 
+        ADD     45 // Load_opcode 
         // Store the op to a buffer to be executed
-        STO     DEREFOP 
+        STO     07 // DEREFOP
         // Make the op the next in RAM so it will be executed next (LDA [M_ptr])
-        DEREFOP         DAT 
+        DAT     000 // DEREFOP(07)
 // [Step 3] - Terminate if OPCODE is 0
 // *(M_ptr) == 0
         // If so jump to halt the program
-        BRZ      EXIT
+        BRZ      39 // EXIT
 // [Step 4] - Do the addition
 // Check if *(M_ptr) == 1
-        SUB      One
-        BRZ      STEP4
+        SUB      47 // One
+        BRZ      12 // STEP4
 // Exit if OPCODE is invalid (neither 1 or 0)
-        BRA     EXIT
-
+        JMP      39 // EXIT
+//
 // [Step 4] (Continue)
 // Do the addition 
         // Get the Operand1 by dereferencing as previously
-STEP4   LDA      M_ptr 
+        // STEP4 Address(12)
+        LDA      40 // M_ptr 
         // This time the address is (M_ptr+1)
-        ADD      One
-        ADD      Load_opcode 
-        STO      DEREFOP2 
-        DEREFOP2 DAT 
+        ADD      47 // One
+        ADD      45 // Load_opcode 
+        STO      16 // DEREFOP2 
+        DAT      000 // DEREFOP2(16)
         // Store in Operand1
-        STO      Operand1
-
+        STO      42 // Operand1
+        //
         // Get the Operand2 same as above
-        LDA      M_ptr 
+        LDA      40 // M_ptr 
         // This time the address is (M_ptr+2)
-        ADD      Two
-        ADD      Load_opcode 
-        STO      DEREFOP3
-        DEREFOP3 DAT 
+        ADD      48 // Two
+        ADD      45 // Load_opcode 
+        STO      22 // DEREFOP3
+        DAT      000 // DEREFOP3 (22)
         // Store in Operand2
-        STO      Operand2
-
+        STO      43 // Operand2
+        //
         // [Step 4.a] - Add Operands and save to address N
         // Add Operand1 and Operand2 to Sum
-        LDA      Operand1
-        ADD      Operand2
-        STO      Sum
-
+        LDA      42 // Operand1
+        ADD      43 // Operand2
+        STO      44 // Sum
+        //
         // Save the Sum to address N
         // Address YY
-        LDA      N_ptr
+        LDA      41 // N_ptr
         // 3nn is store accumulator op, we will get 3YY
-        ADD      Store_opcode
-        STO      STOREOP
+        ADD      46 // Store_opcode
+        STO      31 // STOREOP
         // Need to put Sum back into accumulator
-        LDA      Sum
+        LDA      44 // Sum
         // Executes STO [N_ptr]
-        STOREOP  DAT
-
+        DAT      000 // STOREOP(31)
+        //
         // [Step 4.b] - Increment N by 1 
-        LDA     N_ptr
-        ADD     One
-        STO     N_ptr
-
+        LDA     41 // N_ptr
+        ADD     47 // One
+        STO     41 // N_ptr
+        //
         // [Step 4.c] - Increment M by 3
-        LDA     M_ptr
-        ADD     Three
-        STO     M_ptr
-
+        LDA     40 // M_ptr
+        ADD     49 // Three
+        STO     40 // M_ptr
+        //
         // [Step 4.d] - Loop back to Step 2
-        BRA     STEP2
-
+        JMP     04 // STEP2
+//
 // Halt the program
-EXIT    HLT
-
+// EXIT Address(39)
+HLT
+//
 // ~~~~ Variables ~~~~
-M_ptr DAT
-N_ptr DAT
-
-Operand1 DAT
-Operand2 DAT
-Sum      DAT
-
+DAT 000 // M_ptr(40)
+DAT 000 // N_ptr (41)
+//
+DAT 000 // Operand1(42)
+DAT 000 // Operand2(43)
+DAT 000 // Sum(44)
+//
 // ~~~~ Read-Only ~~~~
-Load_opcode  DAT 500
-Store_opcode DAT 300
-
-One   DAT 1
-Two   DAT 2
-Three DAT 3
+DAT 500 // Load_opcode(45)
+DAT 300 // Store_opcode(46)
+//
+DAT 001 // One(47)
+DAT 002 // Two(48)
+DAT 003 // Three(49)
